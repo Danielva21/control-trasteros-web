@@ -281,6 +281,7 @@ TRASTEROS_WEB/
     │   ├── funciones.php        → fechas, mensajes, cambiar contraseña…
     │   ├── solo_admin.php / admin_cabecera.php / admin_pie.php       → común del panel
     │   ├── solo_usuario.php / usuario_cabecera.php / usuario_pie.php → común del cliente
+    │   ├── pie_legal.php        → pie «© año Empresa · Aviso legal · Privacidad · Cookies»
     │   └── header.php, footer.php → (vacíos desde el principio; ya no se usan)
     │
     └── assets/
@@ -331,6 +332,7 @@ require __DIR__ . '/../includes/admin_cabecera.php';
 | `comunicados` | Avisos de la empresa | titulo, texto, activo, autor_id |
 | `bloqueos_login` | Fallos de login por email (para bloquear) | email (clave), fallos, ultimo_fallo |
 | `bloqueos_ip` | Fallos de login por IP (contra probar una contraseña en muchas cuentas) | ip (clave), fallos, ultimo_fallo |
+| `peticiones_recuperar` | Uso de "¿La has olvidado?" por IP (máx. 10 en 15 min) | ip (clave), peticiones, ultima |
 | `empresa` | Ficha de la empresa (**una sola fila**, `id = 1`) | nombre, razon_social, cif, domicilio, registro (solo por BD), telefono, email, horario, normas (estos 4 desde Admin → Ajustes) |
 
 **Reglas:**
@@ -386,7 +388,7 @@ require __DIR__ . '/../includes/admin_cabecera.php';
 - **Recuperar la contraseña** por email: `recuperar.php` (2 pasos) + `includes/correo.php` (envío SMTP con cURL, sin librerías) + `herramientas/probar_correo.php`.
 - **Datos de la empresa en la BD** (tabla `empresa`): el login, *Soporte* y *Normas* los leen de ahí; el admin edita contacto y normas en Ajustes.
 - **Iconos en los menús** (cliente y admin): función `icono()` en `funciones.php`; cada enlace del array del menú lleva el nombre de su icono.
-- **Página legal** (`legal.php`, pública): aviso legal (LSSI), política de privacidad (RGPD: qué datos, para qué, base legal, plazos, derechos) y cookies (solo la de sesión y la preferencia de tema → no hace falta banner). Enlazada desde el login, `recuperar.php` y el menú del cliente. Los datos del titular salen de la tabla `empresa`.
+- **Página legal** (`legal.php`, pública): aviso legal (LSSI), política de privacidad (RGPD: qué datos, para qué, base legal, plazos, derechos) y cookies (solo la de sesión y la preferencia de tema → no hace falta banner). Enlazada desde el login y `recuperar.php`, y en el **pie de todas las páginas** del cliente y del admin (`includes/pie_legal.php`: © año + empresa + los tres enlaces). Los datos del titular salen de la tabla `empresa`.
 - **Modo oscuro** con botón luna/sol en el cliente y en el admin (el login lo respeta). Se recuerda en ese navegador; si nunca se ha elegido, usa el del sistema.
 
 ### 🎨 Para pulir

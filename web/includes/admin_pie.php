@@ -8,6 +8,8 @@
         ?>
         </main>
 
+        <?php require __DIR__ . '/pie_legal.php'; // © y enlaces legales ?>
+
     </div>
 
 </div>

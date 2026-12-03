@@ -171,8 +171,8 @@ $titular = $empresa['razon_social'] !== '' ? $empresa['razon_social'] : $empresa
                         <td><?= LEGAL_MESES_HISTORIAL ?> meses</td>
                     </tr>
                     <tr>
-                        <td>Intentos fallidos de entrar (email escrito y dirección IP)</td>
-                        <td>Bloquear temporalmente a quien intenta adivinar contraseñas</td>
+                        <td>Intentos fallidos de entrar y peticiones para recuperar la contraseña (email escrito y dirección IP)</td>
+                        <td>Bloquear temporalmente a quien intenta adivinar contraseñas o abusar del envío de códigos</td>
                         <td>Interés legítimo (seguridad, art. 6.1.f)</td>
                         <td>El bloqueo dura 15 minutos; el registro se borra al día siguiente</td>
                     </tr>

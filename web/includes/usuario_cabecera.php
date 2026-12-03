@@ -170,13 +170,6 @@ $menu_usuario = [
         <button type="submit" class="menu-enlace menu-salir boton-enlace"><?= icono('salir') ?>Cerrar sesión</button>
     </form>
 
-    <!-- Aviso legal, privacidad y cookies (legal.php), en pequeño al pie del menú -->
-    <div class="enlaces-legales">
-        <a href="../legal.php#aviso-legal">Aviso legal</a>
-        <a href="../legal.php#privacidad">Privacidad</a>
-        <a href="../legal.php#cookies">Cookies</a>
-    </div>
-
 </nav>
 
 

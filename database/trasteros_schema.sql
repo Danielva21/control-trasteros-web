@@ -391,11 +391,43 @@ CREATE TABLE IF NOT EXISTS bloqueos_ip (
 
 
 -- =========================================================
+-- 8b. PETICIONES DE "¿LA HAS OLVIDADO?" POR IP
+-- Una fila por IP que usa recuperar.php. Cuenta los códigos
+-- pedidos y los códigos mal escritos: con 10 en 15 minutos,
+-- esa IP espera 15 minutos. Ver recuperar.php.
+--
+-- Contra dos abusos:
+--   · pedir códigos para MUCHOS emails distintos y usar el correo
+--     de la empresa para mandar cientos de mensajes (spam);
+--   · pedir código tras código para el MISMO email e ir probando
+--     números (cada código solo admite 5 fallos, pero sin límite
+--     se podrían pedir códigos sin parar).
+-- Tabla aparte de bloqueos_ip: pedir códigos no debe bloquear el login.
+-- =========================================================
+
+CREATE TABLE IF NOT EXISTS peticiones_recuperar (
+
+    ip            VARCHAR(45) NOT NULL,
+
+    -- Peticiones en la ventana actual de 15 minutos
+    peticiones    SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+
+    -- Cuándo fue la última (la espera dura 15 min desde aquí)
+    ultima        DATETIME NULL DEFAULT NULL,
+
+    PRIMARY KEY (ip)
+
+) ENGINE = InnoDB;
+
+
+
+-- =========================================================
 -- 9. PURGA AUTOMÁTICA DE DATOS ANTIGUOS  (RGPD: plazo de conservación)
 -- La política de privacidad (legal.php) promete cuánto se guarda cada
 -- dato. Esto hace que sea VERDAD, sin depender de que alguien se acuerde:
 --   · accesos (historial, con IP) → se borra lo de hace más de 1 AÑO
---   · bloqueos_login / bloqueos_ip → solo sirven 15 minutos; se borra
+--   · bloqueos_login / bloqueos_ip / peticiones_recuperar → solo sirven
+--     15 minutos; se borra
 --     lo de hace más de 1 DÍA (son emails e IPs: mejor no acumularlos)
 --
 -- ¿Por qué en la BD y no en PHP? La web (usuario trasteros_web) NO tiene
@@ -427,6 +459,9 @@ BEGIN
 
     DELETE FROM bloqueos_ip
      WHERE ultimo_fallo < NOW() - INTERVAL 1 DAY;
+
+    DELETE FROM peticiones_recuperar
+     WHERE ultima < NOW() - INTERVAL 1 DAY;
 END //
 
 DELIMITER ;

@@ -37,6 +37,29 @@ require_once __DIR__ . '/includes/correo.php';      // enviar_correo()
 
 const PAGINA_ACTUAL = 'recuperar.php';
 
+// LÍMITE POR IP (tabla peticiones_recuperar): 10 peticiones en 15 minutos
+// desde una misma IP (códigos pedidos + códigos mal escritos) → esa IP
+// espera 15 minutos. Ver la tabla en database/trasteros_schema.sql (8b).
+const RECUPERAR_IP_MAXIMO  = 10;
+const RECUPERAR_IP_MINUTOS = 15;
+
+
+/* =========================================================
+   recuperar_contar_ip($pdo, $ip): apuntar UNA petición de esta IP.
+   Misma consulta que el bloqueo por IP del login (index.php):
+   si la última fue hace menos de 15 min → +1; si no → vuelve a 1.
+   ========================================================= */
+function recuperar_contar_ip($pdo, $ip)
+{
+    $pdo->prepare(
+        'INSERT INTO peticiones_recuperar (ip, peticiones, ultima)
+              VALUES (?, 1, NOW())
+         ON DUPLICATE KEY UPDATE
+              peticiones = IF(ultima > NOW() - INTERVAL ? MINUTE, peticiones + 1, 1),
+              ultima     = NOW()'
+    )->execute([$ip, RECUPERAR_IP_MINUTOS]);
+}
+
 $empresa = empresa_datos($pdo);   // para el nombre de la empresa en la marca
 
 
@@ -66,6 +89,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $accion = $_POST['accion'] ?? '';
 
 
+    // ¿Esta IP ha usado ya demasiado esta página? (vale para los dos pasos)
+    // "minutos" = cuántos le quedan de espera (CEIL redondea hacia arriba).
+    $ip = ip_cliente();
+
+    $consulta = $pdo->prepare(
+        'SELECT CEIL(TIMESTAMPDIFF(SECOND, NOW(), ultima + INTERVAL ? MINUTE) / 60) AS minutos
+           FROM peticiones_recuperar
+          WHERE ip = ?
+            AND peticiones >= ?
+            AND ultima > NOW() - INTERVAL ? MINUTE'
+    );
+    $consulta->execute([RECUPERAR_IP_MINUTOS, $ip, RECUPERAR_IP_MAXIMO, RECUPERAR_IP_MINUTOS]);
+    $espera = $consulta->fetch();
+
+    if ($espera !== false) {
+        // ⛔ No se pide código ni se comprueba nada. El mensaje no revela
+        // ningún email: es igual para todos los que vengan de esta IP.
+        $minutos = max(1, (int) $espera['minutos']);
+        mensaje_guardar('error', 'Demasiadas peticiones desde tu conexión. Espera ' . $minutos . ' '
+                               . ($minutos === 1 ? 'minuto' : 'minutos') . ' y vuelve a intentarlo.');
+        volver_a(PAGINA_ACTUAL);
+    }
+
+
     // Máximo de fallos al meter un código (después hay que pedir otro)
     $intentos_maximos = 5;
 
@@ -84,6 +131,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             mensaje_guardar('error', 'Escribe un email válido.');
             volver_a(PAGINA_ACTUAL);
         }
+
+
+        // Cuenta como una petición de esta IP (exista el email o no:
+        // si solo contaran los que existen, se notaría qué emails hay)
+        recuperar_contar_ip($pdo, $ip);
 
 
         // A2. Buscar al usuario (SENTENCIA PREPARADA).
@@ -189,6 +241,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             || (int) $usuario['vigente'] !== 1
             || (int) $usuario['recuperar_intentos'] >= $intentos_maximos) {
 
+            recuperar_contar_ip($pdo, $ip);   // intento fallido → cuenta para la IP
             mensaje_guardar('error', 'El código no es válido o ha caducado. Pide uno nuevo.');
             volver_a(PAGINA_ACTUAL);
         }
@@ -197,7 +250,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // B5. ¿Coincide el código? password_verify() compara con el hash guardado
         if (!password_verify($codigo, $usuario['recuperar_codigo'])) {
 
-            // Fallo → sumar un intento
+            // Fallo → sumar un intento (al código y a la IP)
+            recuperar_contar_ip($pdo, $ip);
             $pdo->prepare('UPDATE usuarios SET recuperar_intentos = recuperar_intentos + 1 WHERE id = ?')
                 ->execute([$usuario['id']]);
 

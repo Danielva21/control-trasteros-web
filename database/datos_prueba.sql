@@ -44,6 +44,7 @@ TRUNCATE TABLE usuarios;
 TRUNCATE TABLE empresa;
 TRUNCATE TABLE bloqueos_login;
 TRUNCATE TABLE bloqueos_ip;
+TRUNCATE TABLE peticiones_recuperar;
 
 SET FOREIGN_KEY_CHECKS = 1;
 

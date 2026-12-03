@@ -501,3 +501,22 @@ html[data-tema="oscuro"] .btn-tema .icono-luna {
     min-height: 44px;
     color: var(--color-texto-sec);
 }
+
+
+/* =========================================================
+   16. PIE DE PÁGINA LEGAL (includes/pie_legal.php)
+   "© año Empresa · Aviso legal · Privacidad · Cookies", abajo
+   en todas las páginas del cliente y del panel admin.
+   ========================================================= */
+
+.pie-legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0 16px;
+    padding: 16px 20px 24px;
+    font-size: 13px;
+    color: var(--color-texto-sec);
+    text-align: center;
+}

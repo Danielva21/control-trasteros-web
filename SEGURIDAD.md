@@ -192,7 +192,7 @@ if (in_array($ip, $proxies, true) && !empty($_SERVER[$cabecera])) {   // ¿viene
 **Límites conocidos** (para el trabajo del máster):
 - Un atacante con **muchas IPs** (una *botnet*, proxies residenciales) reparte los intentos y no llega a 20 en ninguna. Contra eso hacen falta otras capas: un CAPTCHA tras varios fallos, la protección anti-bots del propio túnel o un segundo factor (2FA).
 - En **IPv6** cada usuario suele tener millones de direcciones (un /64 entero), así que se puede cambiar de IP sin esfuerzo. Lo correcto sería contar por bloque /64. Hoy casi todo el tráfico de esta web será IPv4, así que se deja apuntado.
-- `recuperar.php` no tiene límite por IP. Cada email ya tiene 1 petición por minuto, pero alguien podría pedir códigos para muchos emails distintos y hacer que el correo de la empresa envíe muchos mensajes. Se puede añadir con la misma tabla si hiciera falta.
+- ✅ `recuperar.php` también tiene límite por IP (apartado 5): 10 peticiones en 15 minutos, en su propia tabla.
 
 ---
 
@@ -210,6 +210,7 @@ Es una "puerta trasera" oficial: si es débil, se salta todo lo anterior.
 | Caduca en **15 min** y es de **un solo uso** (se borra al usarlo) | Ventana de ataque mínima |
 | Máximo **5 fallos** por código | 6 cifras = 1.000.000 combinaciones; con 5 intentos la probabilidad de acertar es 0,0005 % |
 | **1 minuto** entre peticiones | Nadie puede usar la web para llenar de correos a un cliente |
+| **Límite por IP**: 10 peticiones en 15 min (códigos pedidos + códigos mal escritos), tabla `peticiones_recuperar` | Impide (1) pedir códigos para **cientos de emails distintos** y usar el correo de la empresa para mandar spam, que acabaría en las listas negras y sus correos dejarían de llegar; y (2) pedir código tras código para el **mismo** email e ir probando números. Se cuenta exista el email o no (si no, se notaría cuáles existen). Va en una tabla aparte de `bloqueos_ip`, para que pedir códigos no bloquee el login |
 | El email del paso 2 sale de la **sesión**, no del formulario | No se puede cambiar a mano para probar códigos contra otra cuenta |
 | Mismo mensaje exista o no el email | Apartado 3 |
 | Al cambiarla, se desbloquea el login | Ha demostrado ser el dueño del correo |
@@ -433,7 +434,7 @@ Un error de PHP o de la BD en pantalla puede enseñar rutas, nombres de tablas o
 **Cómo lo hacemos:**
 - Al usuario se le enseña un mensaje neutro ("Ahora mismo no se puede acceder al sistema…").
 - El detalle técnico va al **log de PHP** con `error_log()` (conexión a la BD, Node-RED, envío de correo).
-- **Registro de seguridad:** `accesos` (cada intento de apertura, con IP), `bloqueos_login` (fallos de login por email) y `bloqueos_ip` (fallos por IP).
+- **Registro de seguridad:** `accesos` (cada intento de apertura, con IP), `bloqueos_login` (fallos de login por email) `peticiones_recuperar` (uso de "¿La has olvidado?" por IP) y `bloqueos_ip` (fallos por IP).
 
 **Falta en el servidor:** `display_errors = Off` en `php.ini` (apartado 16).
 
