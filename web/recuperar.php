@@ -322,6 +322,7 @@ $mensaje = mensaje_sacar();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Recuperar contraseña · Control de Trasteros</title>
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">   <!-- icono de la pestaña -->
 
 
     <!-- Modo claro/oscuro -->

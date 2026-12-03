@@ -63,6 +63,7 @@ $titular = $empresa['razon_social'] !== '' ? $empresa['razon_social'] : $empresa
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aviso legal y privacidad · Control de Trasteros</title>
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">   <!-- icono de la pestaña -->
 
 
     <script src="assets/js/tema.js"></script>

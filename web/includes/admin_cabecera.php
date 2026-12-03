@@ -91,6 +91,7 @@ $menu_admin = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($titulo) ?> · Administración · Control de Trasteros</title>
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">   <!-- icono de la pestaña -->
 
 
     <!-- Modo claro/oscuro: en el <head> y sin "defer", para aplicarlo ANTES de pintar -->

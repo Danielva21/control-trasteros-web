@@ -57,6 +57,7 @@ $menu_usuario = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($titulo) ?> · Control de Trasteros</title>
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">   <!-- icono de la pestaña -->
 
     <!-- Token CSRF para el JavaScript: inicio.js lo lee de aquí y lo envía
          al pedir abrir una puerta (api/abrir.php lo comprueba) -->
