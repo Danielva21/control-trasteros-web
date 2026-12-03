@@ -45,8 +45,9 @@ trasteros-web/
 ├── database/
 │   └── trasteros_schema.sql
 └── assets/
-    ├── css/  base.css · login.css · inicio.css · admin.css
+    ├── css/  base.css · login.css · legal.css · inicio.css · admin.css
     ├── js/   inicio.js · admin.js
+    ├── fonts/ Plus Jakarta Sans (local)
     └── img/
 ```
 
@@ -78,7 +79,7 @@ Boceto de referencia (login, panel usuario, panel admin) hecho en el lienzo de d
 | Abierta / aviso | `#B45309` sobre `#FEF3E2` |
 | Sin conexión / error | `#B91C1C` sobre `#FDECEC` |
 
-- Tipografía: **Plus Jakarta Sans** (Google Fonts).
+- Tipografía: **Plus Jakarta Sans**, alojada en `assets/fonts/` (no Google Fonts: privacidad; CSP solo `'self'`).
 - Radios: 12–16px tarjetas · 10px botones e inputs · 999px píldoras de estado.
 - Iconos: trazo fino (Tabler Icons).
 - Zonas táctiles mínimo 44px. Contraste de texto AA.
@@ -87,7 +88,7 @@ Boceto de referencia (login, panel usuario, panel admin) hecho en el lienzo de d
 
 Esquema en `database/trasteros_schema.sql`. Tablas:
 
-- `usuarios`: rol `admin`/`usuario`. "Eliminar" = `activo = 0`, no se borra (para no perder el historial).
+- `usuarios`: rol `admin`/`usuario`. "Eliminar" = `activo = 0`, no se borra (para no perder el historial). Derecho de supresión = **anonimizar** (`anonimizado_en`): datos personales sustituidos, IPs de `accesos` a NULL.
 - `puertas`: `plc_id` = identificador que entiende Node-RED.
 - `permisos`: usuario ↔ puerta, con `fecha_fin` (NULL = indefinido). Renovar = actualizar `fecha_fin`.
 - `accesos`: log de cada intento de apertura (ok / denegado / caducado / error_plc). Es la fuente de Grafana.
@@ -118,6 +119,8 @@ Decisiones: el sistema solo controla puertas de **trasteros** (no hay puertas co
 
 **Estado actual:**
 - Web completa (cliente + admin + gestión) y conectada a Node-RED con la misma API que la web anterior; probada con `simulador/nodered_simulado.php`. Ver README.md.
-- Instalación preparada para el compañero que tiene el Node-RED real: README secciones 1-3, `herramientas/crear_admin.php`, `herramientas/probar_nodered.php`, `web/database/crear_usuario_bd.sql`.
+- Instalación preparada para el compañero que tiene el Node-RED real: README secciones 1-3, `herramientas/crear_admin.php`, `herramientas/probar_nodered.php`, `database/crear_usuario_bd.sql`.
 - Patrón de acciones: cada página procesa su propio POST arriba (csrf_comprobar → validar → BD → mensaje_guardar → volver_a).
-- Falta: probar con el Node-RED real, Grafana, bloqueo de login por intentos, y pulido (ver README sección 8).
+- Falta: probar con el Node-RED real y el envío real de correo (README sección 11), Grafana, y pulido (ver README sección 8).
+- Legal: hecha `legal.php` (datos del titular en la tabla `empresa`). Decidido: historial 1 año; fuente alojada en la web. Fuente local hecha. Purga hecha (evento MariaDB `purga_diaria` → `purgar_datos_antiguos()`; necesita `event_scheduler = ON`). Anonimizar hecho (Admin → Usuarios, solo suspendidos; `anonimizado_en`).
+- Bloqueo de login hecho (`bloqueos_login`, 5 fallos → 15 min, aviso por correo al dueño) + límite por IP (`bloqueos_ip`, 20 fallos; IP real con `ip_cliente()` y `PROXY_IPS`). Seguridad explicada paso a paso en `SEGURIDAD.md`. Recuperar contraseña hecha: `recuperar.php` + `includes/correo.php` (SMTP con cURL desde el correo de la empresa, `config.php`). Datos de la empresa en la tabla `empresa` (Ajustes del admin; el nombre solo por BD).

@@ -57,25 +57,26 @@ $admin_inicial = mb_strtoupper(mb_substr($admin_nombre, 0, 1));
    los pinta todos. Así, añadir una página al menú = añadir
    UNA línea aquí, en vez de copiar HTML.
 
-   Cada enlace: 'clave' => ['Texto que se ve', 'archivo.php']
+   Cada enlace: 'clave' => ['Texto que se ve', 'archivo.php', 'icono']
    La 'clave' es la que cada página pone en $pagina_activa.
+   El 'icono' es un nombre de la función icono() (funciones.php).
    ========================================================= */
 
 $menu_admin = [
     'Gestión' => [
-        'dashboard'   => ['Dashboard',            'index.php'],
-        'usuarios'    => ['Usuarios',             'usuarios.php'],
-        'trasteros'   => ['Trasteros',            'trasteros.php'],
-        'permisos'    => ['Permisos',             'permisos.php'],
-        'historial'   => ['Historial de accesos', 'historial.php'],
+        'dashboard'   => ['Dashboard',            'index.php',       'dashboard'],
+        'usuarios'    => ['Usuarios',             'usuarios.php',    'usuarios'],
+        'trasteros'   => ['Trasteros',            'trasteros.php',   'puerta'],
+        'permisos'    => ['Permisos',             'permisos.php',    'llave'],
+        'historial'   => ['Historial de accesos', 'historial.php',   'historial'],
     ],
     'Monitorización' => [
-        'actividad'   => ['Actividad (Grafana)',  'actividad.php'],
-        'red'         => ['Estado de red y PLC',  'red.php'],
+        'actividad'   => ['Actividad (Grafana)',  'actividad.php',   'grafica'],
+        'red'         => ['Estado de red y PLC',  'red.php',         'red'],
     ],
     'Empresa' => [
-        'comunicados' => ['Comunicados',          'comunicados.php'],
-        'ajustes'     => ['Ajustes',              'ajustes.php'],
+        'comunicados' => ['Comunicados',          'comunicados.php', 'megafono'],
+        'ajustes'     => ['Ajustes',              'ajustes.php',     'ajustes'],
     ],
 ];
 
@@ -91,10 +92,6 @@ $menu_admin = [
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($titulo) ?> · Administración · Control de Trasteros</title>
 
-    <!-- Fuente Plus Jakarta Sans (Google Fonts) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Modo claro/oscuro: en el <head> y sin "defer", para aplicarlo ANTES de pintar -->
     <script src="../assets/js/tema.js"></script>
@@ -147,17 +144,22 @@ $menu_admin = [
 
             <?php foreach ($enlaces as $clave => $enlace): ?>
                 <?php if ($clave === $pagina_activa): ?>
-                    <a href="<?= $enlace[1] ?>" class="sidebar-enlace activo" aria-current="page"><?= htmlspecialchars($enlace[0]) ?></a>
+                    <a href="<?= $enlace[1] ?>" class="sidebar-enlace activo" aria-current="page"><?= icono($enlace[2]) ?><?= htmlspecialchars($enlace[0]) ?></a>
                 <?php else: ?>
-                    <a href="<?= $enlace[1] ?>" class="sidebar-enlace"><?= htmlspecialchars($enlace[0]) ?></a>
+                    <a href="<?= $enlace[1] ?>" class="sidebar-enlace"><?= icono($enlace[2]) ?><?= htmlspecialchars($enlace[0]) ?></a>
                 <?php endif; ?>
             <?php endforeach; ?>
         <?php endforeach; ?>
 
         <!-- 1.3 Abajo del todo: ir a la vista de usuario y cerrar sesión -->
         <div class="sidebar-pie">
-            <a href="../usuario/" class="sidebar-enlace">Ver como usuario</a>
-            <a href="../logout.php" class="sidebar-enlace">Cerrar sesión</a>
+            <a href="../usuario/" class="sidebar-enlace"><?= icono('ojo') ?>Ver como usuario</a>
+            <!-- Cerrar sesión es un formulario POST con token CSRF, no un enlace:
+                 así ninguna otra web puede cerrarte la sesión (ver logout.php) -->
+            <form method="post" action="../logout.php">
+                <?php csrf_campo(); ?>
+                <button type="submit" class="sidebar-enlace boton-enlace"><?= icono('salir') ?>Cerrar sesión</button>
+            </form>
         </div>
 
     </nav>

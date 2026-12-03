@@ -6,6 +6,7 @@
      - Añadir cliente   (ventana "Nuevo usuario")
      - Editar           (ventana "Editar usuario")
      - Suspender / Reactivar
+     - Anonimizar (derecho de supresión, RGPD): solo a suspendidos
 
    CÓMO FUNCIONAN LAS ACCIONES (igual en todas las páginas):
      1. Cada botón envía un <form method="post"> a ESTA página,
@@ -100,15 +101,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             mensaje_guardar('error', 'La contraseña nueva debe tener al menos ' . PASSWORD_MINIMO . ' caracteres.');
         } else {
             try {
-                $pdo->prepare('UPDATE usuarios SET nombre = ?, email = ? WHERE id = ?')
-                    ->execute([$nombre, $email, $id]);
+                // "anonimizado_en IS NULL": a un usuario anonimizado no se le pueden
+                // volver a poner datos personales (sería "des-anonimizarlo").
+                $consulta = $pdo->prepare('UPDATE usuarios SET nombre = ?, email = ? WHERE id = ? AND anonimizado_en IS NULL');
+                $consulta->execute([$nombre, $email, $id]);
 
-                if ($password !== '') {
-                    $pdo->prepare('UPDATE usuarios SET password_hash = ? WHERE id = ?')
-                        ->execute([password_hash($password, PASSWORD_DEFAULT), $id]);
+                // Comprobamos que existe y no está anonimizado (rowCount() daría 0
+                // también si no se ha cambiado nada, por eso se pregunta aparte)
+                $sigue = $pdo->prepare('SELECT COUNT(*) FROM usuarios WHERE id = ? AND anonimizado_en IS NULL');
+                $sigue->execute([$id]);
+
+                if ((int) $sigue->fetchColumn() !== 1) {
+                    mensaje_guardar('error', 'Ese usuario no se puede editar.');
+                } else {
+                    if ($password !== '') {
+                        $pdo->prepare('UPDATE usuarios SET password_hash = ? WHERE id = ?')
+                            ->execute([password_hash($password, PASSWORD_DEFAULT), $id]);
+                    }
+
+                    mensaje_guardar('ok', 'Cambios guardados.');
                 }
-
-                mensaje_guardar('ok', 'Cambios guardados.');
 
             } catch (PDOException $e) {
                 if (es_duplicado($e)) {
@@ -130,14 +142,78 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $activo = ($accion === 'reactivar') ? 1 : 0;
 
-        $consulta = $pdo->prepare("UPDATE usuarios SET activo = ? WHERE id = ? AND rol = 'usuario'");
+        // "anonimizado_en IS NULL": un usuario anonimizado no se puede reactivar
+        $consulta = $pdo->prepare("UPDATE usuarios SET activo = ? WHERE id = ? AND rol = 'usuario' AND anonimizado_en IS NULL");
         $consulta->execute([$activo, $id]);
 
-        // rowCount() = cuántas filas se han cambiado (0 = ese id no existía o era admin)
+        // rowCount() = cuántas filas se han cambiado (0 = ese id no existía, era admin o está anonimizado)
         if ($consulta->rowCount() === 1) {
             mensaje_guardar('ok', $activo ? 'Usuario reactivado: ya puede volver a entrar.' : 'Usuario suspendido: ya no puede entrar ni abrir.');
         } else {
             mensaje_guardar('error', 'No se ha podido cambiar ese usuario.');
+        }
+    }
+
+
+    /* ---------------------------------------------------------
+       1.4 ANONIMIZAR (derecho de supresión, RGPD art. 17)
+       Cuando un cliente pide que se borren sus datos. NO se borra la
+       fila (la web no tiene DELETE, y el historial de accesos apunta a
+       ella): se SUSTITUYEN sus datos personales por otros que no
+       identifican a nadie. Es irreversible.
+
+       Solo si: es cliente (no admin), está SUSPENDIDO (dos pasos a
+       propósito, para no hacerlo por error) y no estaba ya anonimizado.
+
+       TRANSACCIÓN: los 3 cambios van juntos. Si falla uno a mitad,
+       rollBack() deshace los anteriores (nunca queda "medio borrado").
+       --------------------------------------------------------- */
+    elseif ($accion === 'anonimizar') {
+
+        $pdo->beginTransaction();
+
+        // 1. Sus datos personales fuera.
+        //    · email: tiene que ser ÚNICO en la tabla, por eso lleva el id.
+        //      ".invalid" es un dominio reservado que NUNCA existe (RFC 2606):
+        //      no se le puede mandar nada por error.
+        //    · contraseña: el hash de 64 caracteres aleatorios que nadie conoce
+        //      (ni se guardan): ya nunca se podrá entrar con esta cuenta.
+        $consulta = $pdo->prepare(
+            "UPDATE usuarios
+                SET nombre             = 'Usuario eliminado',
+                    email              = CONCAT('eliminado-', id, '@anonimo.invalid'),
+                    password_hash      = ?,
+                    ultimo_acceso      = NULL,
+                    recuperar_codigo   = NULL,
+                    recuperar_caduca   = NULL,
+                    recuperar_intentos = 0,
+                    anonimizado_en     = NOW()
+              WHERE id = ?
+                AND rol = 'usuario'
+                AND activo = 0
+                AND anonimizado_en IS NULL"
+        );
+        $consulta->execute([password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT), $id]);
+
+        if ($consulta->rowCount() !== 1) {
+            // No cumple las condiciones: no se toca nada
+            $pdo->rollBack();
+            mensaje_guardar('error', 'Solo se puede anonimizar a un cliente suspendido.');
+        } else {
+            // 2. Historial: se conservan fecha, trastero y resultado (estadísticas,
+            //    seguridad), pero sin la IP. Y su nombre ya es "Usuario eliminado".
+            $pdo->prepare('UPDATE accesos SET ip = NULL WHERE usuario_id = ?')
+                ->execute([$id]);
+
+            // 3. Permisos: los que sigan vigentes se cierran ahora
+            $pdo->prepare(
+                'UPDATE permisos SET fecha_fin = NOW()
+                  WHERE usuario_id = ?
+                    AND (fecha_fin IS NULL OR fecha_fin > NOW())'
+            )->execute([$id]);
+
+            $pdo->commit();
+            mensaje_guardar('ok', 'Usuario anonimizado: sus datos personales se han borrado. Su historial se conserva sin nada que le identifique.');
         }
     }
 
@@ -154,7 +230,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // Usuarios con sus trasteros vigentes (ver comentarios en admin/index.php)
 $usuarios = $pdo->query(
-    "SELECT u.id, u.nombre, u.email, u.rol, u.activo, u.ultimo_acceso,
+    "SELECT u.id, u.nombre, u.email, u.rol, u.activo, u.ultimo_acceso, u.anonimizado_en,
             GROUP_CONCAT(p.nombre ORDER BY p.nombre SEPARATOR '|') AS puertas
        FROM usuarios u
        LEFT JOIN permisos pe ON pe.usuario_id = u.id
@@ -277,7 +353,9 @@ require __DIR__ . '/../includes/admin_cabecera.php';
                             </td>
 
                             <td>
-                                <?php if ((int) $u['activo'] === 1): ?>
+                                <?php if ($u['anonimizado_en'] !== null): ?>
+                                    <span class="texto-sec">● Anonimizado</span>
+                                <?php elseif ((int) $u['activo'] === 1): ?>
                                     <span class="texto-ok">● Activo</span>
                                 <?php else: ?>
                                     <span class="texto-aviso">● Suspendido</span>
@@ -287,6 +365,10 @@ require __DIR__ . '/../includes/admin_cabecera.php';
                             <td class="texto-sec"><?= fecha_es($u['ultimo_acceso'], true, 'Nunca') ?></td>
 
                             <td class="tabla-acciones">
+                                <?php if ($u['anonimizado_en'] !== null): ?>
+                                    <!-- Anonimizado: ya no hay nada que editar ni reactivar -->
+                                    <span class="texto-sec">—</span>
+                                <?php else: ?>
                                 <!-- Editar: abre la ventana y la rellena con los datos de ESTE usuario.
                                      json_encode convierte el array PHP en texto JSON para el JS;
                                      htmlspecialchars lo protege dentro del atributo HTML. -->
@@ -309,6 +391,19 @@ require __DIR__ . '/../includes/admin_cabecera.php';
                                             <?= $suspender ? 'Suspender' : 'Reactivar' ?>
                                         </button>
                                     </form>
+
+                                    <!-- Anonimizar (derecho de supresión): SOLO a suspendidos.
+                                         Es irreversible, por eso el aviso lo dice claro. -->
+                                    <?php if (!$suspender): ?>
+                                        <form method="post" class="form-en-linea"
+                                              data-confirmar="<?= '¿Anonimizar a ' . htmlspecialchars($u['nombre']) . '? Se borrarán PARA SIEMPRE su nombre, email, contraseña y las IPs de su historial. Hazlo solo si lo ha pedido (derecho de supresión). NO se puede deshacer.' ?>">
+                                            <?php csrf_campo(); ?>
+                                            <input type="hidden" name="accion" value="anonimizar">
+                                            <input type="hidden" name="id" value="<?= $u['id'] ?>">
+                                            <button type="submit" class="btn-tabla btn-tabla-peligro">Anonimizar</button>
+                                        </form>
+                                    <?php endif; ?>
+                                <?php endif; ?>
                                 <?php endif; ?>
                             </td>
                         </tr>

@@ -2,19 +2,27 @@
 /* #########################################################
    usuario/normas.php — HORARIOS Y NORMAS
 
-   Página de texto fijo. Lo que va entre [corchetes] lo tiene
-   que rellenar cada instalación (más adelante podría salir
-   de la BD y editarse desde Ajustes del admin).
+   El horario y el uso del acceso son iguales en todas las
+   instalaciones (van aquí). Las NORMAS de cada instalación
+   salen de la tabla "empresa" (las edita el admin en Ajustes).
    ######################################################### */
 
 
 
 // 0. Protección + conexión + datos del usuario
 require_once __DIR__ . '/../includes/solo_usuario.php';
+require_once __DIR__ . '/../includes/funciones.php';
+
+
+// 1. Normas de la empresa: el admin escribe una norma por línea.
+//    explode("\n") parte el texto en líneas; trim() quita espacios
+//    (y el "\r" de Windows); array_filter() quita las líneas vacías.
+$empresa = empresa_datos($pdo);
+$normas  = array_filter(array_map('trim', explode("\n", $empresa['normas'])));
 
 
 
-// 1. Cabecera común
+// 2. Cabecera común
 $titulo        = 'Horarios y normas';
 $pagina_activa = 'normas';
 require __DIR__ . '/../includes/usuario_cabecera.php';
@@ -39,7 +47,15 @@ require __DIR__ . '/../includes/usuario_cabecera.php';
 
     <section class="bloque">
         <h2>Normas de la instalación</h2>
-        <p class="texto-sec">[Normas de la instalación: objetos no permitidos, limpieza, uso de zonas comunes…]</p>
+        <?php if (count($normas) > 0): ?>
+            <ul class="filas">
+                <?php foreach ($normas as $norma): ?>
+                    <li><span><?= htmlspecialchars($norma) ?></span></li>
+                <?php endforeach; ?>
+            </ul>
+        <?php else: ?>
+            <p class="texto-sec">La empresa todavía no ha publicado normas.</p>
+        <?php endif; ?>
     </section>
 
 <?php require __DIR__ . '/../includes/usuario_pie.php'; ?>

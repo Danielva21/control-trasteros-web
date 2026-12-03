@@ -189,3 +189,132 @@ function texto_estado_puerta($estado)
         default        => ['texto' => 'Sin datos',    'clase' => 'pill-neutra'],
     };
 }
+
+
+
+/* =========================================================
+   empresa_datos($pdo)
+   Lee la ficha de la empresa (tabla "empresa", una sola fila
+   con id = 1): nombre, teléfono, email, horario y normas.
+   Así esos textos salen de la BD y no van escritos en el código.
+
+   Si por lo que sea la fila no existe, devuelve todo vacío
+   (en vez de false) para que las páginas no fallen.
+   ========================================================= */
+
+function empresa_datos($pdo)
+{
+    $fila = $pdo->query(
+        'SELECT nombre, razon_social, cif, domicilio, registro, telefono, email, horario, normas
+           FROM empresa
+          WHERE id = 1'
+    )->fetch();
+
+    if ($fila === false) {
+        return ['nombre' => '', 'razon_social' => '', 'cif' => '', 'domicilio' => '', 'registro' => '',
+                'telefono' => '', 'email' => '', 'horario' => '', 'normas' => ''];
+    }
+    return $fila;
+}
+
+
+
+/* =========================================================
+   enlace_telefono($telefono)
+   Convierte el teléfono que se ve ("600 000 000") en lo que
+   necesita un enlace "tel:" ("600000000"): quita todo lo que
+   no sea número o "+". Así, en el móvil, tocarlo llama.
+   ========================================================= */
+
+function enlace_telefono($telefono)
+{
+    return 'tel:' . preg_replace('/[^0-9+]/', '', $telefono);
+}
+
+
+
+/* =========================================================
+   icono($nombre)
+   Devuelve el <svg> de un icono (Tabler Icons, trazo fino) para
+   pintarlo en los menús:   <?= icono('casa') ?>
+
+   Cada icono son solo sus "path" (los trazos). El <svg> que los
+   envuelve es igual para todos, así se escribe una sola vez.
+   currentColor = el icono toma el color del texto del enlace
+   (gris, índigo si está activo, blanco en el sidebar…).
+
+   Añadir un icono nuevo = añadir UNA línea al array.
+   ========================================================= */
+
+function icono($nombre)
+{
+    $iconos = [
+        // --- Menú del cliente ---
+        'casa'        => '<path d="M5 12H3l9-9 9 9h-2"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6"/>',
+        'puerta'      => '<path d="M14 12v.01"/><path d="M3 21h18"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/>',
+        'historial'   => '<path d="M12 8v4l2 2"/><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"/>',
+        'megafono'    => '<path d="M18 8a3 3 0 0 1 0 6"/><path d="M10 8v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-5"/><path d="M12 8l4.524-3.77A.9.9 0 0 1 18 4.922v12.156a.9.9 0 0 1-1.476.692L12 14H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h8"/>',
+        'normas'      => '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z"/><path d="M9 12h.01M13 12h2M9 16h.01M13 16h2"/>',
+        'soporte'     => '<path d="M4 14v-3a8 8 0 1 1 16 0v3"/><path d="M18 19c0 1.657-2.686 3-6 3"/><path d="M4 14a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3z"/><path d="M15 14a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3z"/>',
+        'usuario'     => '<path d="M8 7a4 4 0 1 0 8 0 4 4 0 0 0-8 0"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>',
+        'escudo'      => '<path d="M12 3a12 12 0 0 0 8.5 3A12 12 0 0 1 12 21 12 12 0 0 1 3.5 6 12 12 0 0 0 12 3"/>',
+        'salir'       => '<path d="M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2"/><path d="M9 12h12l-3-3M18 15l3-3"/>',
+
+        // --- Sidebar del admin ---
+        'dashboard'   => '<path d="M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1"/><path d="M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1"/><path d="M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1"/><path d="M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1"/>',
+        'usuarios'    => '<path d="M5 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/>',
+        'llave'       => '<path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1-4.069 0l-.301-.301-6.558 6.558a2 2 0 0 1-1.239.578L5.172 21H4a1 1 0 0 1-1-1v-1.172a2 2 0 0 1 .586-1.414L4 17h2v-2h2v-2l2.144-2.144-.301-.301a2.877 2.877 0 0 1 0-4.069l2.643-2.643a2.877 2.877 0 0 1 4.069 0z"/><path d="M15 9h.01"/>',
+        'grafica'     => '<path d="M3 13a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M15 9a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="M9 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="M4 20h14"/>',
+        'red'         => '<path d="M3 15a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M17 17v.01M13 17v.01M15 13v-2"/><path d="M11.75 8.75a4 4 0 0 1 6.5 0"/><path d="M8.5 6.5a8 8 0 0 1 13 0"/>',
+        'ajustes'     => '<path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37 1 .608 2.296.07 2.572-1.065z"/><path d="M9 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0"/>',
+        'ojo'         => '<path d="M10 12a2 2 0 1 0 4 0 2 2 0 0 0-4 0"/><path d="M21 12c-2.4 4-5.4 6-9 6s-6.6-2-9-6c2.4-4 5.4-6 9-6s6.6 2 9 6"/>',
+    ];
+
+    // Si el nombre no existe, no se pinta nada (mejor que romper la página)
+    if (!isset($iconos[$nombre])) {
+        return '';
+    }
+
+    // aria-hidden: el lector de pantalla lo salta (el texto del enlace ya dice qué es)
+    return '<svg class="icono" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" '
+         . 'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+         . $iconos[$nombre]
+         . '</svg>';
+}
+
+
+
+/* =========================================================
+   ip_cliente(): LA IP REAL DE QUIEN VISITA LA WEB
+   Se usa para el límite de intentos de login por IP y para
+   apuntar la IP en el historial de accesos.
+
+   REMOTE_ADDR = la IP de quien está CONECTADO al servidor. No se puede
+   falsificar (la pone la conexión), pero detrás de un túnel es la del
+   túnel, la misma para todos los visitantes.
+
+   El túnel añade la IP real en una cabecera (PROXY_CABECERA). Las
+   cabeceras las escribe quien hace la petición, así que cualquiera
+   podría mandar "CF-Connecting-IP: 1.2.3.4" para hacerse pasar por otro
+   y saltarse el límite. Por eso SOLO se lee si la conexión viene del
+   túnel (PROXY_IPS, en config.php). Explicado en SEGURIDAD.md.
+   ========================================================= */
+function ip_cliente()
+{
+    $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+
+    // defined(): por si un config.php antiguo no tiene estas dos líneas
+    $proxies  = defined('PROXY_IPS') ? PROXY_IPS : [];
+    $cabecera = defined('PROXY_CABECERA') ? PROXY_CABECERA : '';
+
+    if (in_array($ip, $proxies, true) && !empty($_SERVER[$cabecera])) {
+        $real = trim($_SERVER[$cabecera]);
+
+        // Solo si de verdad es una IP (v4 o v6); si no, nos quedamos con REMOTE_ADDR
+        if (filter_var($real, FILTER_VALIDATE_IP) !== false) {
+            $ip = $real;
+        }
+    }
+
+    return $ip;
+}

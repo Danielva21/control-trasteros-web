@@ -26,6 +26,7 @@ require_once __DIR__ . '/../includes/sesion.php';
 require      __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/csrf.php';
 require_once __DIR__ . '/../includes/nodered.php';
+require_once __DIR__ . '/../includes/funciones.php';   // ip_cliente()
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -46,13 +47,14 @@ function responder($codigo_http, $ok, $resultado, $mensaje)
 
 /* =========================================================
    registrar_acceso(...): apuntar el intento en el historial.
-   $_SERVER['REMOTE_ADDR'] = la IP desde la que se ha pedido.
+   ip_cliente() = la IP real de quien lo pide (includes/funciones.php;
+   detrás del túnel REMOTE_ADDR sería la del túnel para todos).
    ========================================================= */
 
 function registrar_acceso($pdo, $usuario_id, $puerta_id, $resultado)
 {
     $pdo->prepare('INSERT INTO accesos (usuario_id, puerta_id, resultado, ip) VALUES (?, ?, ?, ?)')
-        ->execute([$usuario_id, $puerta_id, $resultado, $_SERVER['REMOTE_ADDR'] ?? null]);
+        ->execute([$usuario_id, $puerta_id, $resultado, ip_cliente()]);
 }
 
 

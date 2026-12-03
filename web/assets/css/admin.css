@@ -104,6 +104,7 @@
 .sidebar-enlace {
     display: flex;
     align-items: center;
+    gap: 12px;                        /* hueco entre el icono y el texto */
     min-height: 42px;
     padding: 0 12px;
     border-radius: 10px;

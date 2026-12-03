@@ -7,7 +7,7 @@
 --
 -- Se puede ejecutar todas las veces que quieras para volver
 -- a un estado limpio de pruebas (desde TRASTEROS_WEB):
---   C:/xampp/mysql/bin/mysql.exe -u root < web/database/datos_prueba.sql
+--   C:/xampp/mysql/bin/mysql.exe -u root < database/datos_prueba.sql
 --
 -- Contraseña de TODOS los usuarios: 1234
 -- #########################################################
@@ -41,6 +41,9 @@ TRUNCATE TABLE permisos;
 TRUNCATE TABLE comunicados;
 TRUNCATE TABLE puertas;
 TRUNCATE TABLE usuarios;
+TRUNCATE TABLE empresa;
+TRUNCATE TABLE bloqueos_login;
+TRUNCATE TABLE bloqueos_ip;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -141,3 +144,23 @@ INSERT INTO comunicados (titulo, texto, activo, fecha_publicacion, autor_id) VAL
     ('Mantenimiento del ascensor',
      'El jueves de 9:00 a 13:00 el ascensor estará fuera de servicio por mantenimiento. Disculpad las molestias.',
      1, NOW() - INTERVAL 1 DAY, 1);
+
+
+
+
+-- =========================================================
+-- 6. EMPRESA  (la ficha de la empresa, UNA sola fila con id = 1)
+-- Datos inventados, para ver la web rellena en las demos.
+-- =========================================================
+
+INSERT INTO empresa (id, nombre, razon_social, cif, domicilio, registro, telefono, email, horario, normas) VALUES
+    (1,
+     'Trasteros Demo S.L.',
+     'Trasteros Demo S.L.',
+     'B00000000',
+     'Calle Ejemplo 1, 28000 Madrid',
+     'Inscrita en el Registro Mercantil de Madrid, tomo 0, folio 0, hoja M-000000',
+     '600 000 000',
+     'soporte@trasterosdemo.es',
+     'Lunes a viernes de 9:00 a 14:00',
+     'Acceso 24 horas, todos los días del año.\nNo se permite guardar productos inflamables, peligrosos ni perecederos.\nMantén cerrada la puerta de tu trastero al salir.\nNo dejes objetos en los pasillos.');

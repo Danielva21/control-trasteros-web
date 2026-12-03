@@ -3,6 +3,38 @@
    ========================================================= */
 
 
+/* ---------- 0. Fuente Plus Jakarta Sans (alojada en la propia web) ----------
+   Antes se cargaba de Google Fonts, y así Google recibía la IP de cada
+   visitante (problema de privacidad, RGPD). Ahora los archivos están en
+   assets/fonts/ (licencia libre SIL OFL, ver assets/fonts/OFL.txt).
+
+   Es una fuente "variable": UN archivo trae todos los grosores
+   (font-weight 400 a 800). Está partida en dos trozos:
+     · latin     → letras normales, tildes, ñ, ¿ ¡, € (casi todo el español)
+     · latin-ext → letras de otros idiomas europeos (por si un nombre las lleva)
+   unicode-range = qué caracteres tiene cada archivo. El navegador solo
+   descarga latin-ext si la página usa alguno de esos caracteres.
+   font-display: swap = mientras carga, enseña la fuente del sistema
+   (el texto nunca se queda invisible). */
+@font-face {
+    font-family: 'Plus Jakarta Sans';
+    font-style: normal;
+    font-weight: 400 800;
+    font-display: swap;
+    src: url('../fonts/plus-jakarta-sans-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: 'Plus Jakarta Sans';
+    font-style: normal;
+    font-weight: 400 800;
+    font-display: swap;
+    src: url('../fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+
 /* ---------- 1. Variables (la paleta del CLAUDE.md) ----------
    :root = la raíz de la página. Lo que se define aquí se puede
    usar en cualquier CSS escribiendo var(--nombre).
@@ -415,4 +447,57 @@ html[data-tema="oscuro"] .btn-tema .icono-sol {
 
 html[data-tema="oscuro"] .btn-tema .icono-luna {
     display: none;
+}
+
+
+/* =========================================================
+   13. ICONOS DE LOS MENÚS  (función icono() de funciones.php)
+   flex-shrink: 0 → si el texto es largo, el icono NO se encoge
+   (en un flex, por defecto todos los hijos pueden encogerse).
+   ========================================================= */
+
+.icono {
+    flex-shrink: 0;
+}
+
+
+/* =========================================================
+   14. BOTÓN QUE SE VE COMO UN ENLACE DEL MENÚ
+   "Cerrar sesión" es un <button> dentro de un formulario POST
+   (por seguridad, ver logout.php), pero tiene que verse igual
+   que los demás enlaces del menú. Aquí se le quita el aspecto
+   de botón que pone el navegador; el resto del estilo lo dan
+   .menu-enlace / .sidebar-enlace, que se cargan DESPUÉS.
+   ========================================================= */
+
+.boton-enlace {
+    width: 100%;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+
+/* =========================================================
+   15. ENLACES "Aviso legal · Privacidad · Cookies"
+   Pie del login, de recuperar.php y del menú del cliente.
+   Llevan a legal.php (aviso legal, privacidad y cookies).
+   ========================================================= */
+
+.enlaces-legales {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 16px;
+    font-size: 13px;
+}
+
+/* 44px de alto: zona táctil mínima (CLAUDE.md), aunque el texto sea pequeño */
+.enlaces-legales a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-texto-sec);
 }

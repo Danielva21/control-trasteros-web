@@ -2,19 +2,25 @@
 /* #########################################################
    usuario/soporte.php — SOPORTE / CONTACTO
 
-   Datos de contacto de la empresa. Lo que va entre [corchetes]
-   lo rellena cada instalación. (Un formulario para mandar un
-   mensaje desde aquí sería del bloque A.)
+   Datos de contacto de la empresa. Salen de la tabla "empresa"
+   (los edita el admin en Ajustes), no van escritos aquí.
+   Si alguno está vacío, sale "Sin indicar".
    ######################################################### */
 
 
 
 // 0. Protección + conexión + datos del usuario
 require_once __DIR__ . '/../includes/solo_usuario.php';
+require_once __DIR__ . '/../includes/funciones.php';
 
 
 
-// 1. Cabecera común
+// 1. Ficha de la empresa (teléfono, email, horario…)
+$empresa = empresa_datos($pdo);
+
+
+
+// 2. Cabecera común
 $titulo        = 'Soporte';
 $pagina_activa = 'soporte';
 require __DIR__ . '/../includes/usuario_cabecera.php';
@@ -28,15 +34,34 @@ require __DIR__ . '/../includes/usuario_cabecera.php';
         <ul class="filas">
             <li>
                 <span class="fila-sec">Teléfono</span>
-                <span class="fila-principal">[TELÉFONO]</span>
+                <?php if ($empresa['telefono'] !== ''): ?>
+                    <!-- tel: = en el móvil, tocarlo llama -->
+                    <a class="fila-principal" href="<?= htmlspecialchars(enlace_telefono($empresa['telefono'])) ?>"><?= htmlspecialchars($empresa['telefono']) ?></a>
+                <?php else: ?>
+                    <span class="texto-sec">Sin indicar</span>
+                <?php endif; ?>
             </li>
             <li>
                 <span class="fila-sec">Email</span>
-                <span class="fila-principal">[EMAIL DE CONTACTO]</span>
+                <?php if ($empresa['email'] !== ''): ?>
+                    <!-- mailto: = abre la app de correo con la dirección puesta (en el móvil
+                         funciona; en un PC sin programa de correo configurado no hace nada).
+                         Por eso al lado va el botón Copiar (inicio.js, data-copiar). -->
+                    <span class="fila-acciones">
+                        <a class="fila-principal" href="mailto:<?= htmlspecialchars($empresa['email']) ?>"><?= htmlspecialchars($empresa['email']) ?></a>
+                        <button type="button" class="btn-copiar" data-copiar="<?= htmlspecialchars($empresa['email']) ?>">Copiar</button>
+                    </span>
+                <?php else: ?>
+                    <span class="texto-sec">Sin indicar</span>
+                <?php endif; ?>
             </li>
             <li>
                 <span class="fila-sec">Horario de atención</span>
-                <span class="fila-principal">[HORARIO]</span>
+                <?php if ($empresa['horario'] !== ''): ?>
+                    <span class="fila-principal"><?= htmlspecialchars($empresa['horario']) ?></span>
+                <?php else: ?>
+                    <span class="texto-sec">Sin indicar</span>
+                <?php endif; ?>
             </li>
         </ul>
     </section>

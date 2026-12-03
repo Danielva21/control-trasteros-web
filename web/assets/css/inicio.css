@@ -418,6 +418,7 @@ body.menu-abierto .menu-fondo {
 .menu-enlace {
     display: flex;
     align-items: center;
+    gap: 12px;                        /* hueco entre el icono y el texto */
     min-height: 44px;
     padding: 0 12px;
     border-radius: 10px;
@@ -516,6 +517,36 @@ body.menu-abierto .menu-fondo {
 .fila-sec {
     font-size: 13px;
     color: var(--color-texto-sec);
+}
+
+/* Lado derecho de una fila con dato + botón (email + "Copiar" en Soporte).
+   flex-wrap: si no cabe en el móvil, el botón baja debajo del email. */
+.fila-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    min-width: 0;
+    overflow-wrap: anywhere;          /* un email largo puede partirse para no salirse */
+}
+
+/* Botón pequeño "Copiar" (inicio.js → data-copiar) */
+.btn-copiar {
+    min-height: 44px;                 /* zona táctil mínima */
+    padding: 0 12px;
+    border: 1px solid var(--color-borde);
+    border-radius: 10px;
+    background: var(--color-superficie);
+    color: var(--color-primario);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-copiar:hover {
+    background: var(--color-primario-suave);
 }
 
 

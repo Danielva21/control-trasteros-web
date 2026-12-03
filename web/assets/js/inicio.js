@@ -277,3 +277,49 @@ const textoSaludo = document.getElementById('saludo-texto');
 if (textoSaludo) {
     textoSaludo.textContent = saludoSegunHora();
 }
+
+
+
+// =========================================================
+// 5. BOTONES "COPIAR" (ej: el email de Soporte)
+// Cualquier botón con data-copiar="texto" copia ese texto al
+// portapapeles. El botón dice "Copiado" 2 segundos y vuelve.
+// navigator.clipboard solo funciona en HTTPS (o en localhost).
+// =========================================================
+
+// Plan B, para navegadores que no dejan usar navigator.clipboard:
+// el método antiguo. Se mete el texto en un <textarea> invisible,
+// se selecciona y se "pulsa Ctrl+C" con execCommand('copy').
+function copiarMetodoAntiguo(texto) {
+    const caja = document.createElement('textarea');
+    caja.value = texto;
+    caja.style.position = 'fixed';    // fuera de la vista, sin mover la página
+    caja.style.opacity = '0';
+    document.body.appendChild(caja);
+    caja.select();
+    const ok = document.execCommand('copy');
+    caja.remove();
+    return ok;
+}
+
+document.querySelectorAll('[data-copiar]').forEach(function (boton) {
+    boton.addEventListener('click', async function () {
+        const textoOriginal = boton.textContent;
+        let copiado = false;
+
+        try {
+            // Plan A (el moderno). await = esperar a que el navegador lo copie
+            await navigator.clipboard.writeText(boton.dataset.copiar);
+            copiado = true;
+        } catch (error) {
+            copiado = copiarMetodoAntiguo(boton.dataset.copiar);
+        }
+
+        boton.textContent = copiado ? 'Copiado ✓' : 'No se pudo copiar';
+
+        // A los 2 segundos, el botón vuelve a su texto
+        setTimeout(function () {
+            boton.textContent = textoOriginal;
+        }, 2000);
+    });
+});

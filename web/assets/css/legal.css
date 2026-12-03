@@ -1,0 +1,147 @@
+/* =========================================================
+   legal.css — PÁGINA DE AVISO LEGAL, PRIVACIDAD Y COOKIES (legal.php)
+   Una columna de texto centrada, cómoda de leer en móvil y PC.
+   Usa las variables de base.css, así el modo oscuro funciona solo.
+   ========================================================= */
+
+
+/* ---------- 1. La columna de texto ----------
+   max-width ~ 75 caracteres por línea: más ancho cuesta leer. */
+.legal {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 20px 64px;
+    line-height: 1.6;
+    color: var(--color-texto);
+}
+
+.legal h1 {
+    margin: 16px 0 4px;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+/* Cada apartado (aviso legal, privacidad, cookies) es una tarjeta */
+.legal-seccion {
+    margin-top: 24px;
+    padding: 24px;
+    background: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: 16px;
+    /* Al saltar desde el índice (#privacidad), que el título no quede pegado arriba */
+    scroll-margin-top: 16px;
+}
+
+.legal h2 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.legal h3 {
+    margin: 20px 0 4px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.legal p,
+.legal ul {
+    margin: 0 0 8px;
+}
+
+.legal li {
+    margin-bottom: 4px;
+}
+
+
+/* ---------- 2. Volver, fecha e índice ---------- */
+
+/* Zona táctil de 44px (CLAUDE.md) */
+.legal-volver {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+}
+
+.legal-fecha {
+    color: var(--color-texto-sec);
+    font-size: 14px;
+}
+
+/* Los tres saltos, como píldoras */
+.legal-indice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.legal-indice a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: var(--color-primario-suave);
+    color: var(--color-primario);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+
+/* ---------- 3. Datos del titular (lista "etiqueta: valor") ----------
+   <dl> = lista de definiciones: <dt> etiqueta, <dd> valor.
+   Grid de 2 columnas: etiquetas a la izquierda, valores a la derecha. */
+.legal-datos {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 16px;
+    margin: 8px 0 0;
+}
+
+.legal-datos dt {
+    color: var(--color-texto-sec);
+    font-weight: 600;
+}
+
+.legal-datos dd {
+    margin: 0;
+    overflow-wrap: anywhere;   /* un email largo no rompe el móvil */
+}
+
+/* Dato que la empresa aún no ha rellenado en la BD */
+.legal-falta {
+    color: var(--color-aviso);
+    font-style: italic;
+}
+
+
+/* ---------- 4. Tablas (datos que se tratan, cookies) ----------
+   En el móvil la tabla no cabe: la caja deja deslizarla de lado
+   en vez de romper toda la página. */
+.legal-tabla-caja {
+    overflow-x: auto;
+    margin: 8px 0 12px;
+}
+
+.legal-tabla {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.legal-tabla th,
+.legal-tabla td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--color-borde);
+    text-align: left;
+    vertical-align: top;
+}
+
+.legal-tabla th {
+    color: var(--color-texto-sec);
+    font-weight: 700;
+}
+

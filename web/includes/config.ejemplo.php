@@ -28,6 +28,32 @@ define('BD_PASSWORD', 'PON_AQUI_LA_CONTRASEÑA');
 define('NODERED_URL',   'http://127.0.0.1:1880');
 define('NODERED_TOKEN', 'PON_AQUI_EL_TOKEN_DE_NODE_RED');
 
+// Correo de la EMPRESA (desde él se envía el código de "¿La has olvidado?").
+// Se rellena el día de la instalación con el empresario. Ver README sección 11
+// e includes/correo.php.
+//   SMTP_SERVIDOR: servidor de correo de esa cuenta.
+//                  VACÍO ('') = MODO PRUEBA: no se envía nada, se guarda en simulador/correos.txt.
+//                  Gmail / Google Workspace: 'smtps://smtp.gmail.com:465'
+//                  Hosting (IONOS, Hostinger…): 'smtps://smtp.SU-HOSTING.com:465' (en su panel)
+//   SMTP_USUARIO:  el correo de la empresa (ej: soporte@trasterosgarcia.es).
+//                  Mejor el MISMO que se pone en Admin → Ajustes como email de soporte.
+//   SMTP_PASSWORD: su "contraseña de aplicación" (NO la contraseña normal del correo).
+define('SMTP_SERVIDOR', '');
+define('SMTP_USUARIO',  '');
+define('SMTP_PASSWORD', '');
+
+// TÚNEL / PROXY: para saber la IP REAL de quien visita la web.
+// Detrás de un túnel (Cloudflare Tunnel…) TODAS las visitas llegan desde la IP
+// del túnel, y la IP real viene en una cabecera que añade el túnel.
+// OJO: esa cabecera la puede escribir CUALQUIERA. Solo nos la creemos si la
+// petición viene de una IP de esta lista (el propio túnel). Ver SEGURIDAD.md.
+//   PROXY_IPS:      IPs del túnel. Vacío [] = no hay túnel: se usa la IP de la conexión.
+//                   Si cloudflared corre en el mismo servidor: ['127.0.0.1', '::1']
+//   PROXY_CABECERA: dónde trae la IP real. Cloudflare: 'HTTP_CF_CONNECTING_IP'
+//                   (es la cabecera "CF-Connecting-IP" tal como la ve PHP).
+define('PROXY_IPS',      []);
+define('PROXY_CABECERA', 'HTTP_CF_CONNECTING_IP');
+
 
 
 /* =========================================================

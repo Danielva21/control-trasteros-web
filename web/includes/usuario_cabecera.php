@@ -31,18 +31,19 @@ require_once __DIR__ . '/csrf.php';
 
 /* =========================================================
    ENLACES DEL MENÚ LATERAL
-   'clave' => ['Texto', 'archivo.php']
+   'clave' => ['Texto', 'archivo.php', 'icono']
    La 'clave' es la que cada página pone en $pagina_activa.
+   El 'icono' es un nombre de la función icono() (funciones.php).
    ========================================================= */
 
 $menu_usuario = [
-    'inicio'      => ['Inicio',               'index.php'],
-    'trasteros'   => ['Mis trasteros',        'trasteros.php'],
-    'historial'   => ['Historial de accesos', 'historial.php'],
-    'comunicados' => ['Comunicados',          'comunicados.php'],
-    'normas'      => ['Horarios y normas',    'normas.php'],
-    'soporte'     => ['Soporte / Contacto',   'soporte.php'],
-    'perfil'      => ['Mi perfil',            'perfil.php'],
+    'inicio'      => ['Inicio',               'index.php',       'casa'],
+    'trasteros'   => ['Mis trasteros',        'trasteros.php',   'puerta'],
+    'historial'   => ['Historial de accesos', 'historial.php',   'historial'],
+    'comunicados' => ['Comunicados',          'comunicados.php', 'megafono'],
+    'normas'      => ['Horarios y normas',    'normas.php',      'normas'],
+    'soporte'     => ['Soporte / Contacto',   'soporte.php',     'soporte'],
+    'perfil'      => ['Mi perfil',            'perfil.php',      'usuario'],
 ];
 
 ?>
@@ -61,10 +62,6 @@ $menu_usuario = [
          al pedir abrir una puerta (api/abrir.php lo comprueba) -->
     <meta name="csrf" content="<?= htmlspecialchars(csrf_token()) ?>">
 
-    <!-- Fuente Plus Jakarta Sans (Google Fonts) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Modo claro/oscuro: va en el <head> y SIN "defer", para aplicar el tema
          ANTES de pintar la página (si no, se vería un fogonazo blanco) -->
@@ -152,21 +149,33 @@ $menu_usuario = [
     <ul class="menu-lista">
         <?php foreach ($menu_usuario as $clave => $enlace): ?>
             <?php if ($clave === $pagina_activa): ?>
-                <li><a href="<?= $enlace[1] ?>" class="menu-enlace activo" aria-current="page"><?= htmlspecialchars($enlace[0]) ?></a></li>
+                <li><a href="<?= $enlace[1] ?>" class="menu-enlace activo" aria-current="page"><?= icono($enlace[2]) ?><?= htmlspecialchars($enlace[0]) ?></a></li>
             <?php else: ?>
-                <li><a href="<?= $enlace[1] ?>" class="menu-enlace"><?= htmlspecialchars($enlace[0]) ?></a></li>
+                <li><a href="<?= $enlace[1] ?>" class="menu-enlace"><?= icono($enlace[2]) ?><?= htmlspecialchars($enlace[0]) ?></a></li>
             <?php endif; ?>
         <?php endforeach; ?>
 
         <!-- Solo si es admin. OJO: esto solo OCULTA el enlace; admin/ se protege
              en el servidor con solo_admin.php. -->
         <?php if ($usuario['rol'] === 'admin'): ?>
-            <li><a href="../admin/" class="menu-enlace">Panel de administración</a></li>
+            <li><a href="../admin/" class="menu-enlace"><?= icono('escudo') ?>Panel de administración</a></li>
         <?php endif; ?>
     </ul>
 
     <!-- Cerrar sesión, abajo del todo -->
-    <a href="../logout.php" class="menu-enlace menu-salir">Cerrar sesión</a>
+    <!-- Formulario POST con token CSRF, no un enlace: así ninguna otra web
+         puede cerrarte la sesión (ver logout.php) -->
+    <form method="post" action="../logout.php">
+        <?php csrf_campo(); ?>
+        <button type="submit" class="menu-enlace menu-salir boton-enlace"><?= icono('salir') ?>Cerrar sesión</button>
+    </form>
+
+    <!-- Aviso legal, privacidad y cookies (legal.php), en pequeño al pie del menú -->
+    <div class="enlaces-legales">
+        <a href="../legal.php#aviso-legal">Aviso legal</a>
+        <a href="../legal.php#privacidad">Privacidad</a>
+        <a href="../legal.php#cookies">Cookies</a>
+    </div>
 
 </nav>
 

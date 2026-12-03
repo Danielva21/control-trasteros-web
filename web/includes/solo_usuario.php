@@ -39,9 +39,11 @@ $consulta = $pdo->prepare(
 $consulta->execute([$_SESSION['usuario_id']]);
 $usuario = $consulta->fetch();
 
-// No existe o está suspendido → logout.php destruye la sesión y manda al login
+// No existe o está suspendido → se cierra su sesión aquí mismo y al login.
+// (No se manda a logout.php: ese solo cierra con POST + token CSRF.)
 if ($usuario === false || (int) $usuario['activo'] !== 1) {
-    header('Location: ../logout.php');
+    sesion_cerrar();
+    header('Location: ../index.php');
     exit;
 }
 

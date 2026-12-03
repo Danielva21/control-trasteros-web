@@ -180,11 +180,12 @@
         transform: scale(1.2);
     }
 
-    /* Marca, formulario y ayuda por ENCIMA de la foto difuminada.
+    /* Marca, formulario, ayuda y enlaces legales por ENCIMA de la foto difuminada.
        z-index solo funciona con elementos "posicionados" (position: relative). */
     .marca,
     .login-form,
-    .login-ayuda {
+    .login-ayuda,
+    .enlaces-legales {
         position: relative;
         z-index: 1;
     }

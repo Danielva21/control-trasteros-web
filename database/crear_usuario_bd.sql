@@ -7,7 +7,7 @@
 --    contraseña larga y aleatoria. Por ejemplo, genera una con:
 --        php -r "echo bin2hex(random_bytes(12));"
 -- 2. Ejecuta (desde la carpeta TRASTEROS_WEB):
---        mysql -u root -p < web/database/crear_usuario_bd.sql
+--        mysql -u root -p < database/crear_usuario_bd.sql
 -- 3. Pon esa MISMA contraseña en web/includes/config.php (BD_PASSWORD).
 --
 -- Este usuario solo puede LEER, AÑADIR y MODIFICAR en la base de
